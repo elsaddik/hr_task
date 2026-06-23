@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_payroll_structure_list" model="ir.ui.view">
+        <field name="name">payroll.structure.list</field>
+        <field name="model">payroll.structure</field>
+        <field name="arch" type="xml">
+            <list string="Salary Structures">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payroll_structure_form" model="ir.ui.view">
+        <field name="name">payroll.structure.form</field>
+        <field name="model">payroll.structure</field>
+        <field name="arch" type="xml">
+            <form string="Salary Structure">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. Regular Employee Structure"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Salary Rules" name="salary_rules">
+                            <field name="rule_ids">
+                                <list string="Rules">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name"/>
+                                    <field name="code"/>
+                                    <field name="category"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_payroll_structure_search" model="ir.ui.view">
+        <field name="name">payroll.structure.search</field>
+        <field name="model">payroll.structure</field>
+        <field name="arch" type="xml">
+            <search string="Search Salary Structures">
+                <field name="name"/>
+                <field name="company_id" groups="base.group_multi_company"/>
+
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active','=',False)]"/>
+
+                <group>
+                    <filter string="Company" name="group_company" context="{'group_by':'company_id'}" groups="base.group_multi_company"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_payroll_structure" model="ir.actions.act_window">
+        <field name="name">Salary Structures</field>
+        <field name="res_model">payroll.structure</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_payroll_structure_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Salary Structure
+            </p>
+            <p>
+                Salary structures are used to group and calculate different salary rules for your employees.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_custom_payroll_configuration"
+              name="Configuration"
+              parent="menu_custom_payroll_root"
+              sequence="100"/>
+
+    <menuitem id="menu_payroll_structure"
+              name="Salary Structures"
+              parent="menu_custom_payroll_configuration"
+              action="action_payroll_structure"
+              sequence="10"/>
+
+</odoo>

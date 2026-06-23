@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="view_payroll_rule_list" model="ir.ui.view">
+        <field name="name">payroll.rule.list</field>
+        <field name="model">payroll.rule</field>
+         <field name="arch" type="xml">
+            <list string="Salary Rules">
+                <field name="sequence" widget="handle"/>
+                <field name="name"/>
+                <field name="code"/>
+                <field name="category" widget="badge"
+                       decoration-info="category == 'basic'"
+                       decoration-warning="category == 'allowance'"
+                       decoration-danger="category == 'deduction'"
+                       decoration-success="category in ('gross', 'net')"/>
+                <field name="structure_id"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_payroll_rule_form" model="ir.ui.view">
+        <field name="name">payroll.rule.form</field>
+        <field name="model">payroll.rule</field>
+         <field name="arch" type="xml">
+            <form string="Salary Rule">
+                <sheet>
+                    <widget name="web_ribbon" title="Archived" bg_color="text-bg-danger" invisible="active"/>
+                    <field name="active" invisible="1"/>
+
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="e.g. House Rent Allowance"/>
+                        </h1>
+                    </div>
+
+                    <group>
+                        <group>
+                            <field name="code" placeholder="e.g. HRA"/>
+                            <field name="category"/>
+                        </group>
+                        <group>
+                            <field name="structure_id"/>
+                            <field name="sequence"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+                        <page string="Condition" name="condition">
+                            <group>
+                                <field name="condition_select" widget="radio" options="{'horizontal': true}"/>
+
+                                <field name="condition_range_min"
+                                       invisible="condition_select != 'range'"/>
+
+                                <field name="condition_range_max"
+                                       invisible="condition_select != 'range'"/>
+
+                                <field name="condition_python"
+                                       widget="code"
+                                       options="{'mode': 'python'}"
+                                       invisible="condition_select != 'python'"/>
+                            </group>
+                        </page>
+
+                        <page string="Computation" name="computation">
+                            <group>
+                                <field name="amount_type" widget="radio" options="{'horizontal': true}"/>
+
+                                <field name="fixed_amount"
+                                       invisible="amount_type != 'fixed'"/>
+
+                                <field name="percentage"
+                                       invisible="amount_type != 'percentage'"/>
+
+                                <field name="python_code"
+                                       widget="code"
+                                       options="{'mode': 'python'}"
+                                       invisible="amount_type != 'python'"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_payroll_rule_search" model="ir.ui.view">
+        <field name="name">payroll.rule.search</field>
+        <field name="model">payroll.rule</field>
+         <field name="arch" type="xml">
+            <search string="Search Salary Rules">
+                <field name="name" filter_domain="['|', ('name', 'ilike', self), ('code', 'ilike', self)]"/>
+                <field name="code"/>
+                <field name="structure_id"/>
+
+                <separator/>
+                <filter string="Archived" name="inactive" domain="[('active', '=', False)]"/>
+
+                <group>
+                    <filter string="Category" name="group_category" context="{'group_by': 'category'}"/>
+                    <filter string="Salary Structure" name="group_structure" context="{'group_by': 'structure_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <record id="action_payroll_rule" model="ir.actions.act_window">
+        <field name="name">Salary Rules</field>
+        <field name="res_model">payroll.rule</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_payroll_rule_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Create a new Salary Rule
+            </p>
+            <p>
+                Salary rules define how allowances, deductions, and net salaries are calculated.
+            </p>
+        </field>
+    </record>
+
+    <menuitem id="menu_payroll_rule"
+              name="Salary Rules"
+              parent="menu_custom_payroll_configuration"
+              action="action_payroll_rule"
+              sequence="20"/>
+
+</odoo>

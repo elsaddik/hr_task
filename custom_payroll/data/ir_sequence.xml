@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <record id="seq_custom_payroll_contract" model="ir.sequence">
+        <field name="name">Payroll Contract</field>
+        <field name="code">custom_payroll.contract</field>
+        <field name="prefix">CTR/</field>
+        <field name="padding">5</field>
+    </record>
+
+</odoo>
