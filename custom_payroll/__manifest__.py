@@ -25,6 +25,7 @@ This module provides a tailored payroll management system.
         'views/payroll_contract.xml',
         'views/payroll_structure.xml',
         'views/payroll_rule.xml',
+        'views/payroll_payslip.xml',
     ],
 
     # Technical configuration

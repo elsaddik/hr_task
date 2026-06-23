@@ -72,7 +72,6 @@ class PayrollRule(models.Model):
     condition_select = fields.Selection(
         [
             ("always", "Always True"),
-            ("range", "Range"),
             ("python", "Python Condition"),
         ],
         string="Apply If",
@@ -80,13 +79,7 @@ class PayrollRule(models.Model):
         required=True,
     )
 
-    condition_range_min = fields.Float(
-        string="Minimum Wage",
-    )
 
-    condition_range_max = fields.Float(
-        string="Maximum Wage",
-    )
 
     condition_python = fields.Text(
         string="Python Condition",
@@ -96,8 +89,8 @@ class PayrollRule(models.Model):
 # employee
 # contract
 # payslip
-# categories
-# rules
+# categories["basic","allowance","deduction","gross","net"]
+
 #
 # Return True or False
 
@@ -118,8 +111,6 @@ payslip
 categories
     Previously computed category totals.
 
-rules
-    Previously computed salary rules.
 
 Examples
 
@@ -127,9 +118,9 @@ result = contract.wage > 5000
 
 result = employee.department_id.name == "IT"
 
-result = categories.BASIC > 1000
+result = categories.basic > 1000
 
-result = rules.BASIC > 0
+result = rules.basic > 0
 """,
     )
 
@@ -157,22 +148,24 @@ result = rules.BASIC > 0
         help="Example: 10 means 10% of the employee monthly wage.",
     )
 
+
     python_code = fields.Text(
         string="Python Code",
         default="""
-# Available variables
-# -------------------
-# employee
-# contract
-# payslip
-# categories
-# rules
-#
-# Assign the final amount to 'result'
+        # Available variables
+        # -------------------
+        # employee
+        # contract
+        # payslip
+        # categories["basic","allowance","deduction","gross","net"]
+        
+        #
+        # Assign the final amount to 'result'
 
-result = contract.wage
-""",
-        help="""
+        result = contract.wage
+        """,
+
+               help="""
 Available variables
 
 employee
@@ -187,8 +180,7 @@ payslip
 categories
     Dictionary containing already computed category totals.
 
-rules
-    Dictionary containing already computed salary rules.
+
 
 Examples
 
@@ -202,34 +194,13 @@ result = categories.GROSS - categories.DEDUCTION
 """,
     )
 
-    # -------------------------------------------------------------------------
-    # Constraints
-    # -------------------------------------------------------------------------
-
-    @api.constrains("percentage")
-    def _check_percentage(self):
-        for rule in self:
-            if rule.percentage < 0:
-                raise ValidationError(_("Percentage cannot be negative."))
-
-    @api.constrains("condition_range_min", "condition_range_max")
-    def _check_range(self):
-        for rule in self:
-            if (
-                rule.condition_select == "range"
-                and rule.condition_range_max
-                and rule.condition_range_min > rule.condition_range_max
-            ):
-                raise ValidationError(
-                    _("Minimum Wage cannot be greater than Maximum Wage.")
-                )
 
     @api.constrains("python_code", "condition_python")
     def _check_python_required(self):
         for rule in self:
             if (
                 rule.amount_type == "python"
-                and not rule.python_code.strip()
+                and not rule.python_code
             ):
                 raise ValidationError(
                     _("Python Code cannot be empty.")
@@ -237,7 +208,7 @@ result = categories.GROSS - categories.DEDUCTION
 
             if (
                 rule.condition_select == "python"
-                and not rule.condition_python.strip()
+                and not rule.condition_python
             ):
                 raise ValidationError(
                     _("Python Condition cannot be empty.")

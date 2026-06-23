@@ -51,12 +51,6 @@
                             <group>
                                 <field name="condition_select" widget="radio" options="{'horizontal': true}"/>
 
-                                <field name="condition_range_min"
-                                       invisible="condition_select != 'range'"/>
-
-                                <field name="condition_range_max"
-                                       invisible="condition_select != 'range'"/>
-
                                 <field name="condition_python"
                                        widget="code"
                                        options="{'mode': 'python'}"
