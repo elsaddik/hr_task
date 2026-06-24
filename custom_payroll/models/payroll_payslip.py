@@ -3,6 +3,7 @@ from odoo.exceptions import UserError,ValidationError
 from odoo.tools.safe_eval import safe_eval
 import calendar
 import logging
+from datetime import date
 
 _logger = logging.getLogger(__name__)
 
@@ -20,6 +21,8 @@ class PayrollPayslip(models.Model):
     _name = 'payroll.payslip'
     _description = 'Payroll Payslip'
     _inherit = ['mail.thread', 'mail.activity.mixin']
+
+
 
     @api.model
     def _default_date_to(self):
@@ -42,7 +45,11 @@ class PayrollPayslip(models.Model):
                            )
     date_to = fields.Date(string='To', required=True, default=_default_date_to,
                           )
-
+    company_id = fields.Many2one(
+        'res.company',
+        default=lambda self: self.env.company,
+        readonly=True,
+    )
     state = fields.Selection([
         ('draft', 'Draft'),
         ('computed', 'Computed'),
@@ -51,8 +58,20 @@ class PayrollPayslip(models.Model):
     ], string='Status', default='draft', index=True, readonly=True, tracking=True)
 
     line_ids = fields.One2many('payroll.payslip.line', 'payslip_id', string='Payslip Lines', readonly=True)
+    run_id = fields.Many2one('payroll.run', ondelete='cascade')
 
-
+    @api.depends("employee_id", "date_from", "date_to")
+    def _compute_display_name(self):
+        for rec in self:
+            if rec.employee_id and rec.date_from and rec.date_to:
+                rec.display_name = (
+                    f"{rec.employee_id.name} "
+                    f"({rec.date_from} - {rec.date_to})"
+                )
+            elif rec.employee_id:
+                rec.display_name = rec.employee_id.name
+            else:
+                rec.display_name = "New Payslip"
 
     @api.onchange('employee_id', 'date_from', 'date_to')
     def _onchange_employee(self):
@@ -241,6 +260,58 @@ class PayrollPayslip(models.Model):
             payslip.state = "computed"
 
         return True
+
+    @api.model
+    def get_dashboard_data(self):
+
+        today = date.today()
+
+        start_of_month = today.replace(day=1)
+
+        # 1. KPI Counts
+        all_payslips = self.search([])
+        draft_count = len(all_payslips.filtered(lambda p: p.state == 'draft'))
+        computed_count = len(all_payslips.filtered(lambda p: p.state == 'computed'))
+        done_count = len(all_payslips.filtered(lambda p: p.state == 'done'))
+
+        # 2. Financial Totals (Current Month only)
+        current_month_payslips = self.search([
+            ('date_from', '>=', start_of_month),
+            ('state', 'in', ['computed', 'done'])
+        ])
+
+        total_gross = sum(
+            current_month_payslips.mapped('line_ids').filtered(lambda l: l.category == 'gross').mapped('amount'))
+        total_deduction = sum(
+            current_month_payslips.mapped('line_ids').filtered(lambda l: l.category == 'deduction').mapped('amount'))
+        total_net = sum(
+            current_month_payslips.mapped('line_ids').filtered(lambda l: l.category == 'net').mapped('amount'))
+
+        # 3. Recent Drafts needing attention
+        recent_drafts = self.search_read(
+            [('state', '=', 'draft')],
+            ['id', 'employee_id', 'date_from', 'date_to'],
+            limit=5,
+            order='date_from asc'
+        )
+
+        # Format employee names safely for the frontend
+        for draft in recent_drafts:
+            draft['employee_name'] = draft['employee_id'][1] if draft['employee_id'] else 'Unknown'
+
+        return {
+            'kpis': {
+                'draft': draft_count,
+                'computed': computed_count,
+                'done': done_count,
+                'totalGross': round(total_gross, 2),
+                'totalDeduction': round(total_deduction, 2),
+                'totalNet': round(total_net, 2)
+            },
+            'recentDrafts': recent_drafts
+        }
+
+
 
 
 class PayrollPayslipLine(models.Model):

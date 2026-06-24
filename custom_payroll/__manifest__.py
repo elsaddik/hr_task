@@ -26,7 +26,21 @@ This module provides a tailored payroll management system.
         'views/payroll_structure.xml',
         'views/payroll_rule.xml',
         'views/payroll_payslip.xml',
+        'views/payoll_run.xml',
+        'views/payslip_dashboard_action.xml',
+        'reports/payslip_report.xml',
+        'reports/payslip_action_report.xml',
+
     ],
+
+    'assets': {
+        'web.assets_backend': [
+            'custom_payroll/static/src/xml/payslip_dashboard.xml',
+            # 'custom_payroll/static/src/xml/payslip_dashboard_action.xml',
+            'custom_payroll/static/src/js/payslip_dashboard.js',
+
+        ],
+    },
 
     # Technical configuration
     'installable': True,

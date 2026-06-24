@@ -1,0 +1,112 @@
+<odoo>
+
+
+    <record id="view_payroll_run_form" model="ir.ui.view">
+        <field name="name">payroll.run.form</field>
+        <field name="model">payroll.run</field>
+        <field name="arch" type="xml">
+
+            <form string="Payroll Run">
+
+                <header>
+
+                    <button name="action_generate_payslips"
+                            type="object"
+                            string="Generate Payslips"
+                            class="btn-primary"
+
+                            invisible="state != 'draft'"/>
+
+                    <button name="payroll_run_done"
+                            type="object"
+                            string="Confirm"
+                            class="btn-primary"
+                            invisible="state != 'computed'"/>
+
+                    <button name="payroll_run_reset_to_draft"
+                            type="object"
+                            string="Rest To Draft"
+                            class="btn-primary"
+                            invisible="state != 'computed'"/>
+
+                    <button name="action_view_payslips"
+                            type="object"
+                            string="View Payslips"
+                            class="btn-secondary"
+                            invisible="not payslip_ids"/>
+
+                    <field name="state" widget="statusbar"/>
+
+                </header>
+
+                <sheet>
+
+                    <group>
+                        <group>
+                            <field name="name"/>
+
+                            <field name="structure_id"/>
+                            <field name="employee_ids" widget="many2many_tags"/>
+                        </group>
+
+                        <group>
+                            <field name="date_start"/>
+                            <field name="date_end"/>
+                        </group>
+                    </group>
+
+                    <notebook>
+
+                        <page string="Payslips">
+                            <field name="payslip_ids" readonly="1">
+                                <list>
+                                    <field name="employee_id"/>
+                                    <field name="contract_id"/>
+                                    <field name="date_from"/>
+                                    <field name="date_to"/>
+                                    <field name="state"/>
+                                </list>
+                            </field>
+                        </page>
+
+                    </notebook>
+
+                </sheet>
+
+            </form>
+
+        </field>
+    </record>
+
+    <!-- list VIEW -->
+    <record id="view_payroll_run_list" model="ir.ui.view">
+        <field name="name">payroll.run.list</field>
+        <field name="model">payroll.run</field>
+        <field name="arch" type="xml">
+
+            <list>
+                <field name="name"/>
+                <field name="date_start"/>
+                <field name="date_end"/>
+                <field name="state"/>
+                <field name="payslip_count"/>
+            </list>
+
+        </field>
+    </record>
+
+    <!-- ACTION -->
+    <record id="action_payroll_run" model="ir.actions.act_window">
+        <field name="name">Payroll Runs</field>
+        <field name="res_model">payroll.run</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+
+
+<menuitem id="menu_payroll_run"
+          name="Payroll Batches"
+          parent="menu_custom_payroll_root"
+          action="action_payroll_run"/>
+
+</odoo>

@@ -1,0 +1,121 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="custom_payroll.DashboardMainTemplate" owl="1">
+        <div class="o_action_manager bg-200 w-100 h-100 overflow-auto p-4">
+
+        <h1 class="mb-4 text-dark fw-bold">Payroll Overview</h1>
+
+        <div class="row g-4 mb-4">
+                <div class="col-12 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-uppercase text-muted fw-bold mb-2">Month-to-Date Gross</h6>
+                                <h2 class="mb-0 text-primary"><t t-esc="state.kpis.totalGross"/></h2>
+                            </div>
+                            <div class="fs-1 text-primary opacity-25">
+                                <i class="fa fa-money"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-3 bg-white h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-uppercase text-muted fw-bold mb-2">Month-to-Date Deduction</h6>
+                                <h2 class="mb-0 text-primary"><t t-esc="state.kpis.totalDeduction"/></h2>
+                            </div>
+                            <div class="fs-1 text-primary opacity-25">
+                                <i class="fa fa-money"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+                <div class="col-12 col-md-6">
+                    <div class="card border-0 shadow-sm rounded-3 bg-dark text-white h-100">
+                        <div class="card-body d-flex align-items-center justify-content-between">
+                            <div>
+                                <h6 class="text-uppercase fw-bold mb-2 text-light">Month-to-Date Net</h6>
+                                <h2 class="mb-0 text-light"><t t-esc="state.kpis.totalNet"/></h2>
+                            </div>
+                            <div class="fs-1 opacity-25">
+                                <i class="fa fa-bank"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row g-4 mb-4">
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-3 bg-white text-center py-3">
+                        <h6 class="text-muted text-uppercase mb-1">Draft Payslips</h6>
+                        <h3 class="text-warning mb-0"><t t-esc="state.kpis.draft"/></h3>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-3 bg-white text-center py-3">
+                        <h6 class="text-muted text-uppercase mb-1">Computed</h6>
+                        <h3 class="text-info mb-0"><t t-esc="state.kpis.computed"/></h3>
+                    </div>
+                </div>
+                <div class="col-12 col-md-4">
+                    <div class="card border-0 shadow-sm rounded-3 bg-white text-center py-3">
+                        <h6 class="text-muted text-uppercase mb-1">Done</h6>
+                        <h3 class="text-success mb-0"><t t-esc="state.kpis.done"/></h3>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card border-0 shadow-sm rounded-3 bg-white">
+                <div class="card-header bg-white border-bottom-0 pt-4 pb-0">
+                    <h5 class="fw-bold"><i class="fa fa-clock-o text-warning me-2"></i>
+                        Pending Drafts</h5>
+                </div>
+                <div class="card-body">
+                    <t t-if="state.recentDrafts.length == 0">
+                        <div class="alert alert-success text-center">
+                            All caught up! There are no draft payslips waiting.
+                        </div>
+                    </t>
+                    <t t-else="">
+                        <div class="table-responsive">
+                            <table class="table table-hover table-sm mt-2">
+                                <thead class="table-light">
+                                    <tr>
+                                        <th>Employee</th>
+                                        <th>Period From</th>
+                                        <th>Period To</th>
+                                        <th class="text-end">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <t t-foreach="state.recentDrafts" t-as="draft" t-key="draft.id">
+                                        <tr class="align-middle cursor-pointer"
+                                            t-on-click="() => this.openPayslip(draft.id)">
+                                            <td class="fw-bold"><t t-esc="draft.employee_name"/></td>
+                                            <td><t t-esc="draft.date_from"/></td>
+                                            <td><t t-esc="draft.date_to"/></td>
+                                            <td class="text-end">
+                                                <button class="btn btn-sm btn-outline-primary"
+                                                        t-on-click.stop="() => this.openPayslip(draft.id)">
+                                                    Compute <i class="fa fa-arrow-right ms-1"></i>
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </div>
+                    </t>
+                </div>
+            </div>
+
+        </div>
+    </t>
+</templates>

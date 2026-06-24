@@ -11,7 +11,7 @@ class PayrollRule(models.Model):
 
     _code_unique = models.Constraint(
         "unique(code)",
-        _("Rule code must be unique."),
+        ("Rule code must be unique."),
     )
 
 
@@ -152,18 +152,18 @@ result = rules.basic > 0
     python_code = fields.Text(
         string="Python Code",
         default="""
-        # Available variables
-        # -------------------
-        # employee
-        # contract
-        # payslip
-        # categories["basic","allowance","deduction","gross","net"]
-        
-        #
-        # Assign the final amount to 'result'
+# Available variables
+# -------------------
+# employee
+# contract
+# payslip
+# categories["basic","allowance","deduction","gross","net"]
 
-        result = contract.wage
-        """,
+#
+# Assign the final amount to 'result'
+
+result = contract.wage
+""",
 
                help="""
 Available variables

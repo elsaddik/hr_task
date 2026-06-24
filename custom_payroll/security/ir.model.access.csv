@@ -1,6 +1,12 @@
 id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
-access_custom_payroll_contract,custom_payroll.contract.access,model_custom_payroll_contract,base.group_user,1,1,1,1
-access_payroll_structure,payroll.structure.access,model_payroll_structure,base.group_user,1,1,1,1
-access_payroll_rule,payroll.rule,model_payroll_rule,base.group_user,1,1,1,1
-access_payroll_payslip,payroll.payslip,model_payroll_payslip,base.group_user,1,1,1,1
+access_custom_payroll_contract,custom_payroll.contract.access,model_custom_payroll_contract,group_payroll_manager,1,1,1,1
+access_custom_payroll_contract_employee,custom_payroll.contract.employee.access,model_custom_payroll_contract,group_payroll_employee,1,0,0,0
+access_payroll_structure,payroll.structure.access,model_payroll_structure,group_payroll_manager,1,1,1,1
+access_payroll_rule,payroll.rule,model_payroll_rule,group_payroll_manager,1,1,1,1
+
+access_payroll_payslip,payroll.payslip,model_payroll_payslip,group_payroll_manager,1,1,1,1
+access_payroll_payslip_employee,payroll.payslip.employee,model_payroll_payslip,group_payroll_employee,1,0,0,0
+
+
 access_payroll_payslip_line,payroll.payslip.line,model_payroll_payslip_line,base.group_user,1,1,1,1
+access_payroll_run,payroll.payslip.run,model_payroll_run,group_payroll_manager,1,1,1,1

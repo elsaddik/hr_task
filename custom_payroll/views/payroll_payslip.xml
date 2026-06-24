@@ -11,6 +11,7 @@
                 <field name="date_to"/>
                 <field name="contract_id"/>
                 <field name="structure_id" optional="show"/>
+                <field name="run_id" string="Batch" optional="show"/>
                 <field name="state" widget="badge"
                        decoration-info="state == 'draft'"
                        decoration-warning="state == 'computed'"
@@ -26,15 +27,19 @@
             <form string="Employee Payslip">
                 <header>
                     <button name="compute_sheet" string="Compute Sheet" type="object"
-                            invisible="state !='draft'" class="btn-primary"/>
+                            invisible="state !='draft'" class="btn-primary"
+                            groups="custom_payroll.group_payroll_manager"/>
                     <button name="payslip_done" string="Confirm" type="object"
-                            invisible="state !='computed'" class="btn-primary"/>
+                            invisible="state !='computed'" class="btn-primary"
+                            groups="custom_payroll.group_payroll_manager"/>
 
                     <button name="payslip_canceled" string="Cancel" type="object"
-                            invisible="state !='draft'" class="btn-primary"/>
+                            invisible="state !='draft'" class="btn-primary"
+                            groups="custom_payroll.group_payroll_manager"/>
 
                     <button name="payslip_reset_to_draft" string="Reset To Draft" type="object"
-                            invisible="state =='draft'" class="btn-primary"/>
+                            invisible="state =='draft'" class="btn-primary"
+                            groups="custom_payroll.group_payroll_manager"/>
 
                     <field name="state" widget="statusbar" statusbar_visible="draft,computed,done"/>
                 </header>
@@ -44,6 +49,7 @@
                             <field name="employee_id"/>
                             <field name="contract_id" force_save="1"/>
                             <field name="structure_id"/>
+                            <field name="run_id" string="Batch"/>
                         </group>
                         <group>
                             <field name="date_from"/>
@@ -58,7 +64,7 @@
                                     <field name="code"/>
                                     <field name="name"/>
                                     <field name="category"/>
-                                    <field name="amount" />
+                                    <field name="amount"/>
                                 </list>
                             </field>
                         </page>
