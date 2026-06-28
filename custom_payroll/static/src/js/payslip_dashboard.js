@@ -46,8 +46,7 @@ export class PayrollDashboard extends Component {
     }
 }
 
-// Bind template
-// PayrollDashboard.template = "custom_payroll.DashboardMainTemplate";
+
 
 // Register as a Client Action (Full Page View)
 registry.category("actions").add("custom_payroll.payroll_dashboard_client_action", PayrollDashboard);
